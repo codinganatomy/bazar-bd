@@ -1,0 +1,46 @@
+﻿@model IEnumerable<BazarBD.Models.Product>
+
+@{
+    ViewData["Title"] = "Product List";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        @foreach(var product in Model)
+        {
+            <div class="col-md-3 mb-3">
+                <div class="card h-100 shadow-sm product-card">
+                    <a asp-action="Details" asp-route-id="@product.Id" class="link-underline link-underline-opacity-0">
+                        <img src="@(product.ImageUrl ?? "https://placehold.co/300x200")"
+                             class="card-img-top" alt="@product.Name" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">@product.Name</h5>
+                            <p class="card-text text-muted">@product.Description.Substring(0, Math.Min(60, product.Description.Length))...</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-info">@product.Category?.Name</span>
+                                @if (product.Stock > 0)
+                                {
+                                    <span class="badge bg-success">@product.Stock in stock</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Out of stock</span>
+                                }
+                            </div>
+                        </div>
+                    </a>
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <h5 class="text-success">৳@product.Price.ToString("N2")</h5>
+                            <form asp-controller="Cart" asp-action="AddToCart" asp-route-productId="@product.Id" method="post">
+                                <button class="btn btn-primary" title="Add to Cart">
+                                    <i class="bi bi-cart-plus"></i> Add to Cart
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
