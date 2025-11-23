@@ -12,10 +12,29 @@ namespace BazarBD.Controllers
         {
             _context = context;
         }
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string searchString, int? CategoryId)
         {
+            var products = _context.Products.AsQueryable();
 
-            var productList = await _context.Products
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                products = products.Where(p => p.Name.Contains(searchString) || p.Description.Contains(searchString));
+            }
+
+            if (CategoryId.HasValue)
+            {
+                products = products.Where(p => p.CategoryId == CategoryId.Value);
+            }
+
+            ViewBag.Categories = await _context.Products
+                                                .Select(p => p.Category)
+                                                .Distinct()
+                                                .ToListAsync();
+
+            ViewBag.SearchString = searchString;
+            ViewBag.SelectedCategoryId = CategoryId;
+
+            var productList = await products
                 .OrderByDescending(p => p.CreatedDate)
                 .ToListAsync();
 

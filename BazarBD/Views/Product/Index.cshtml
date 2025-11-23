@@ -5,6 +5,28 @@
 }
 
 <div class="container mt-4">
+    <!-- Search and Filter -->
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-5">
+            <input type="text" name="searchString" value="@ViewBag.SearchString" class="form-control" placeholder="Search products..." />
+        </div>
+        <div class="col-md-4">
+            <select name="categoryId" class="form-select">
+                <option value="">All Categories</option>
+                @foreach (var cat in ViewBag.Categories)
+                {
+                    <option value="@cat.Id" selected="@(cat.Id == ViewBag.SelectedCategoryId)">@cat.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-search"></i> Search
+            </button>
+        </div>
+    </form>
+
+    <!-- Product Cards -->
     <div class="row">
         @foreach(var product in Model)
         {
