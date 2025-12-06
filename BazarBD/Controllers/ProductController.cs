@@ -12,8 +12,9 @@ namespace BazarBD.Controllers
         {
             _context = context;
         }
-        public async Task<IActionResult> Index(string searchString, int? CategoryId)
+        public async Task<IActionResult> Index(string searchString, int? CategoryId, int page = 1)
         {
+            int pageSize = 8;
             var products = _context.Products.AsQueryable();
 
             if (!string.IsNullOrEmpty(searchString))
@@ -34,9 +35,17 @@ namespace BazarBD.Controllers
             ViewBag.SearchString = searchString;
             ViewBag.SelectedCategoryId = CategoryId;
 
+            int totalItems = await products.CountAsync();
+            int totalPages = (int) Math.Ceiling(totalItems / (double)pageSize);
+
             var productList = await products
                 .OrderByDescending(p => p.CreatedDate)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
+
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = totalPages;
 
             return View(productList);
         }
