@@ -1,4 +1,5 @@
 ﻿using BazarBD.Data;
+using BazarBD.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,10 +8,12 @@ namespace BazarBD.Controllers
     public class ProductController : Controller
     {
         private readonly ApplicationDBContext _context;
+        private readonly IWebHostEnvironment _webHostEnvironment;
 
-        public ProductController(ApplicationDBContext context)
+        public ProductController(ApplicationDBContext context, IWebHostEnvironment webHostEnvironment)
         {
             _context = context;
+            _webHostEnvironment = webHostEnvironment;
         }
         public async Task<IActionResult> Index(string searchString, int? CategoryId, int page = 1)
         {
@@ -48,6 +51,53 @@ namespace BazarBD.Controllers
             ViewBag.TotalPages = totalPages;
 
             return View(productList);
+        }
+
+        public async Task<IActionResult> Create()
+        {
+            var categories = await _context.Categories.Select(category => new
+            {
+                category.Id,
+                category.Name
+            }).ToListAsync();
+
+            ViewBag.Categories = categories;
+
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(Product product, IFormFile? imageFile)
+        {
+            if (ModelState.IsValid)
+            {
+                if (imageFile != null && imageFile.Length > 0)
+                {
+                    string uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images", "products");
+                    Directory.CreateDirectory(uploadsFolder);
+
+                    string uniqueFileName = Guid.NewGuid().ToString() + "_" + imageFile.FileName;
+                    string filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                    using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await imageFile.CopyToAsync(fileStream);
+                    }
+
+                    product.ImageUrl = "/images/products/" + uniqueFileName;
+                }
+
+
+                product.CreatedDate = DateTime.Now;
+                _context.Products.Add(product);
+                await _context.SaveChangesAsync();
+
+                TempData["Success"] = "Product created successfully!";
+                return RedirectToAction("Index", "Product");
+            }
+
+            return View(product);
         }
     }
 }
