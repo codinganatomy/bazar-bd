@@ -163,7 +163,7 @@ namespace BazarBD.Controllers
                             await imageFile.CopyToAsync(filestream);
                         }
 
-                        product.ImageUrl = "images/products/" + uniqueFileName;
+                        product.ImageUrl = "/images/products/" + uniqueFileName;
                     }
 
                     _context.Update(product);
