@@ -99,5 +99,86 @@ namespace BazarBD.Controllers
 
             return View(product);
         }
+
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if(id == null)
+            {
+                return NotFound();
+            }
+
+            var product = await _context.Products.FindAsync(id);
+
+            if(product == null)
+            {
+                return NotFound();
+            }
+
+            var categories = await _context.Categories.Select(category => new
+            {
+                category.Id,
+                category.Name
+            }).ToListAsync();
+
+            ViewBag.Categories = categories;
+
+            return View(product);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Product product, IFormFile? imageFile)
+        {
+            if(id != product.Id)
+            {
+                return NotFound();
+            }
+
+            if(ModelState.IsValid)
+            {
+                try
+                {
+                    //Handle image upload
+                    if (imageFile != null && imageFile.Length > 0)
+                    {
+                        //Delete old image if exists
+                        if (!string.IsNullOrEmpty(product.ImageUrl))
+                        {
+                            string oldImagePath = Path.Combine(_webHostEnvironment.WebRootPath, product.ImageUrl.TrimStart('/'));
+                            if (System.IO.File.Exists(oldImagePath))
+                            {
+                                System.IO.File.Delete(oldImagePath);
+                            }
+                        }
+
+
+                        string uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images", "products");
+                        Directory.CreateDirectory(uploadsFolder);
+
+                        string uniqueFileName = Guid.NewGuid().ToString() + "_" + imageFile.FileName;
+                        string filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                        using (var filestream = new FileStream(filePath, FileMode.Create))
+                        {
+                            await imageFile.CopyToAsync(filestream);
+                        }
+
+                        product.ImageUrl = "images/products/" + uniqueFileName;
+                    }
+
+                    _context.Update(product);
+                    await _context.SaveChangesAsync();
+
+                    TempData["success"] = "Product updated successfully!";
+                }
+                catch (Exception ex) { 
+                    return BadRequest(ex.Message);
+                }
+
+                return RedirectToAction("Index", "Product");
+            }
+
+            return View(product);
+        }
     }
 }
