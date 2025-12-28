@@ -1,0 +1,70 @@
+﻿@model BazarBD.Models.Product
+
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0"> Product Details</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-5 text-center">
+                            <img src="@(Model.ImageUrl ?? "https://placehold.co/300x200.png")" alt="@Model.Name"
+                            class="img-fluid rounded shadow-sm mb-3"/>
+                        </div>
+                        <div class="col-md-7">
+                            <h3 class="mb-3">@Model.Name</h3>
+                            <p class="text-muted">@Model.Description</p>
+
+                            <hr />
+
+                            <dl class="row">
+                                <dt class="col-4">Category:</dt>
+                                <dd class="col-8">
+                                    <span class="badge bg-info">@Model.Category?.Name</span>
+                                </dd>
+
+                                <dt class="col-4">Price:</dt>
+                                <dd class="col-8">
+                                    <h4 class="text-primary mb-0">৳@Model.Price.ToString("N2")</h4>
+                                </dd>
+
+                                <dt class="col-4">Current Stock:</dt>
+                                <dd class="col-8">
+                                    @if(Model.Stock == 0)
+                                    {
+                                        <span class="badge bg-danger fs-6">Out of Stock</span>
+                                    }
+                                    else if(Model.Stock < 10)
+                                    {
+                                        <span class="badge bg-warning fs-6">@Model.Stock units (Low Stock)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success fs-6">@Model.Stock</span>
+                                    }
+                                </dd>
+
+                                <dt class="col-4">Added On:</dt>
+                                <dd class="col-8">@Model.CreatedDate.ToString("dd MMMM yyyy")</dd>
+                            </dl>
+
+                            <hr />
+
+                            <div>
+                                <a asp-action="Index" asp-controller="Product" class="btn btn-secondary">
+                                    Back to Products
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
